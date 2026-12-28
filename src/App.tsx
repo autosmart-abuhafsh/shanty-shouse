@@ -1,5 +1,10 @@
 import { useCallback, useState } from 'react';
-import { VILLA_PHOTOS, type VillaPhoto } from './data/galleryData';
+import { LanguageProvider } from './context/LanguageContext';
+import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
+import { ThemeProvider } from './context/ThemeContext';
+import type { VillaPhoto } from './data/galleryData';
+import type { BookingRecord } from './services/appsScriptClient';
+import { SplashScreen } from './components/SplashScreen';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
@@ -14,34 +19,38 @@ import { BookingSection } from './components/BookingSection';
 import { Footer } from './components/Footer';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { LightboxModal } from './components/LightboxModal';
+import { BookingVoucherModal } from './components/BookingVoucherModal';
+import { AdminPortalModal } from './components/AdminPortalModal';
 
-export default function App() {
+function ShantysHouseApp() {
+  const { gallery, siteConfig } = useSiteData();
   const [lightboxState, setLightboxState] = useState<{
     isOpen: boolean;
     photos: VillaPhoto[];
     index: number;
   }>({
     isOpen: false,
-    photos: VILLA_PHOTOS,
+    photos: [],
     index: 0,
   });
 
+  const [voucherBooking, setVoucherBooking] = useState<BookingRecord | null>(null);
+
   const openCollection = useCallback((photos: VillaPhoto[], index: number) => {
-    setLightboxState({
-      isOpen: true,
-      photos,
-      index,
-    });
+    setLightboxState({ isOpen: true, photos, index });
   }, []);
 
-  const openSinglePhoto = useCallback((photo: VillaPhoto) => {
-    const idx = VILLA_PHOTOS.findIndex((item) => item.id === photo.id);
-    setLightboxState({
-      isOpen: true,
-      photos: VILLA_PHOTOS,
-      index: idx >= 0 ? idx : 0,
-    });
-  }, []);
+  const openSinglePhoto = useCallback(
+    (photo: VillaPhoto) => {
+      const idx = gallery.findIndex((item) => item.id === photo.id);
+      setLightboxState({
+        isOpen: true,
+        photos: gallery,
+        index: idx >= 0 ? idx : 0,
+      });
+    },
+    [gallery]
+  );
 
   const closeLightbox = useCallback(() => {
     setLightboxState((prev) => ({ ...prev, isOpen: false }));
@@ -52,7 +61,8 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F3EFE7] text-[#151515]">
+    <div className="min-h-screen bg-[#F3EFE7] text-[#151515] transition-colors duration-300 dark:bg-[#111111] dark:text-[#F3EFE7]">
+      <SplashScreen brandName={siteConfig.brandName} tagline={siteConfig.tagline} />
       <Navbar />
       <main>
         <HeroSection />
@@ -64,7 +74,7 @@ export default function App() {
         <GallerySection onOpenCollection={openCollection} />
         <ReviewsSection />
         <LocationSection />
-        <BookingSection />
+        <BookingSection onPreviewVoucher={setVoucherBooking} />
       </main>
       <Footer />
       <FloatingWhatsApp />
@@ -76,6 +86,25 @@ export default function App() {
         onClose={closeLightbox}
         onChangeIndex={changeLightboxIndex}
       />
+
+      <BookingVoucherModal
+        booking={voucherBooking}
+        onClose={() => setVoucherBooking(null)}
+      />
+
+      <AdminPortalModal onPreviewVoucher={setVoucherBooking} />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <LanguageProvider>
+        <SiteDataProvider>
+          <ShantysHouseApp />
+        </SiteDataProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

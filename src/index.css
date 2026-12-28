@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-midnight: #151515;
@@ -24,6 +25,12 @@
     overflow-x: clip;
     background-color: var(--color-ivory);
     color: var(--color-midnight);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  html.dark body {
+    background-color: #111111;
+    color: #f3efe7;
   }
 
   h1,
@@ -64,6 +71,37 @@
   }
 }
 
+@keyframes splashDraw {
+  0% {
+    stroke-dashoffset: 340;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes splashScaleIn {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.92, 0.92, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes splashProgress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
 .animate-hero-in {
   animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -78,6 +116,20 @@
 
 .animate-scroll-hint {
   animation: gentleBounce 2.2s ease-in-out infinite;
+}
+
+.animate-splash-draw {
+  stroke-dasharray: 340;
+  animation: splashDraw 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-splash-scale {
+  animation: splashScaleIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-splash-bar {
+  transform-origin: left center;
+  animation: splashProgress 3.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 /* Hide scrollbars cleanly for horizontal thumbnail strips */
@@ -96,9 +148,13 @@
   .animate-hero-in,
   .animate-hero-in-delay-1,
   .animate-hero-in-delay-2,
-  .animate-scroll-hint {
+  .animate-scroll-hint,
+  .animate-splash-draw,
+  .animate-splash-scale,
+  .animate-splash-bar {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+    stroke-dashoffset: 0 !important;
   }
 }

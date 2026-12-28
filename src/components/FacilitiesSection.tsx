@@ -13,6 +13,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import { FACILITY_CATEGORIES, type FacilityCategory } from '../config/siteConfig';
+import { useLanguage } from '../context/LanguageContext';
 import { Reveal } from './Reveal';
 
 const ICON_MAP: Record<FacilityCategory['items'][number]['icon'], typeof Home> = {
@@ -31,21 +32,25 @@ const ICON_MAP: Record<FacilityCategory['items'][number]['icon'], typeof Home> =
 };
 
 export function FacilitiesSection() {
+  const { t } = useLanguage();
+
   return (
-    <section id="facilities" className="bg-[#34483D] py-20 text-[#F3EFE7] sm:py-28 lg:py-32">
+    <section
+      id="facilities"
+      className="scroll-mt-12 bg-[#34483D] py-20 text-[#F3EFE7] transition-colors duration-300 dark:bg-[#202d26] sm:py-28 lg:py-32"
+    >
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
         <Reveal className="flex flex-col justify-between gap-6 border-b border-white/15 pb-10 lg:flex-row lg:items-end">
           <div className="max-w-xl">
             <p className="text-xs font-medium tracking-[0.2em] text-[#d0b589] uppercase">
-              Facilities &amp; Amenities
+              {t.facilities.eyebrow}
             </p>
             <h2 className="headline-balance font-serif-display mt-4 text-[clamp(2.15rem,3.6vw,3.35rem)] font-medium leading-[1.1] text-white">
-              Everything You Need for a Comfortable Stay.
+              {t.facilities.title}
             </h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-[#F3EFE7]/75">
-            Thoughtful everyday essentials prepared for families and small groups seeking warmth,
-            convenience, and calm. Please confirm specific amenities when inquiring.
+            {t.facilities.desc}
           </p>
         </Reveal>
 
